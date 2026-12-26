@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="hu">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>NapHíre – Iránytű</title>
+  <meta name="description" content="Erdély, Magyarország és a világ hírei. Hasonlítsd össze a lapok beszámolóit, és mentsd el a fontos történeteket.">
+  <link rel="preload" href="/api/iranytu" as="fetch" crossorigin>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&amp;family=Source+Serif+4:opsz,wght@32,650;32,750;32,800&amp;display=swap" media="print" onload="this.media='all'">
+  <link rel="stylesheet" href="/iranytu.css?v=1">
+  <script defer src="/story-engine.js"></script>
+  <script defer src="/iranytu.js?v=1"></script>
+</head>
+<body>
+  <header class="frame">
+    <div class="mast">
+      <a class="brand" href="#cimlap" aria-label="NapHíre címlap">
+        <svg viewBox="0 0 64 52" fill="none" stroke="currentColor" stroke-width="5.6" aria-hidden="true">
+          <path d="M2 36h60M10 46h44M32 1v10M15 5l5 9M49 5l-5 9M2 18l9 5M62 18l-9 5"/>
+          <path fill="currentColor" stroke="none" d="M15 32a17 17 0 1 1 34 0Z"/>
+        </svg>NapHíre<span>.ro</span>
+      </a>
+      <div class="date"><time id="today"></time><span id="status" role="status"></span></div>
+      <div class="tools">
+        <button data-action="search" aria-label="Keresés" title="Keresés (/)"><i data-icon="search"></i></button>
+        <a href="#mentett" aria-label="Mentett hírek"><i data-icon="save"></i><span>Mentett</span><b id="count"></b></a>
+        <button data-action="menu" aria-label="Menü"><i data-icon="menu"></i></button>
+      </div>
+    </div>
+    <nav><div id="nav"></div><a class="digest" href="#otperc"><i data-icon="time"></i>Ma 5 percben</a></nav>
+    <button id="incoming" class="out" data-action="refresh" hidden>Új hírek betöltése ↻</button>
+  </header>
+  <main class="frame" id="page">
+    <div class="loading" role="status"><span>Friss hírek betöltése…</span></div>
+    <noscript>A hírfolyam olvasásához engedélyezd a JavaScriptet.</noscript>
+  </main>
+  <footer class="frame"><strong>NapHíre <span>/</span> Iránytű</strong><a href="/klasszikus">Klasszikus ↗</a><a href="/korkep">Körkép ↗</a><button data-action="refresh">Frissítés</button><a href="#cimlap">Vissza a címlapra ↑</a>
+    <p>A cikkek és képek a megjelölt szerkesztőségektől származnak. A történeteket automatikusan csoportosítjuk.</p>
+  </footer>
+  <dialog id="panel" aria-labelledby="panelTitle"></dialog>
+  <div id="notice" role="status"></div>
+</body>
+</html>

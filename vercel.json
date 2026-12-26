@@ -2,6 +2,10 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "rewrites": [
     {
+      "source": "/iranytu",
+      "destination": "/iranytu.html"
+    },
+    {
       "source": "/rss",
       "destination": "/api/rss"
     },
@@ -23,6 +27,12 @@
     }
   ],
   "headers": [
+    {
+      "source": "/iranytu",
+      "headers": [
+        { "key": "Cache-Control", "value": "no-cache, must-revalidate" }
+      ]
+    },
     {
       "source": "/klasszikus",
       "headers": [
