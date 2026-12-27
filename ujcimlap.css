@@ -58,7 +58,15 @@ main { min-height: 50vh; padding: 22px 0 0; }
 .heroVisual .image { position: absolute; inset: 0; height: 100%; }
 .heroVisual img { height: 100%; }
 .heroVisual::after { position: absolute; inset: 48% 0 0; background: linear-gradient(transparent, #102b57b8); content: ''; }
-.heroPattern { position: absolute; inset: 0; display: grid; place-items: center; color: var(--lime); font: italic 220px/.8 var(--serif); }
+.heroPattern { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: center; gap: 12px; padding: clamp(18px, 3vw, 42px); background: linear-gradient(135deg, #087e91, var(--blue)); color: var(--lime); text-align: left; }
+.heroPattern small, .imageFallback small { font-size: 10px; font-weight: 850; letter-spacing: .14em; text-transform: uppercase; }
+.heroPattern b { max-width: 17ch; font: clamp(28px, 4vw, 56px)/.98 var(--serif); }
+.imageFallback { position: absolute; z-index: 1; inset: 0; display: none; flex-direction: column; justify-content: end; gap: 8px; overflow: hidden; padding: 14px; background: linear-gradient(135deg, #087e91, var(--blue)); color: white; }
+.imageFallback b { max-width: 22ch; font: clamp(16px, 2vw, 26px)/1.02 var(--serif); }
+.imageFallback small { color: var(--lime); }
+.imageFailed .imageFallback { display: flex; }
+.heroVisual .imageFallback { justify-content: center; padding: clamp(18px, 3vw, 42px); }
+.heroVisual .imageFallback b { max-width: 17ch; color: white; font: clamp(28px, 4vw, 56px)/.98 var(--serif); }
 .heroCategory { position: absolute; z-index: 1; bottom: 14px; left: 14px; padding: 7px 9px; background: var(--lime); color: var(--navy); font-size: 10px; font-weight: 850; letter-spacing: .12em; text-transform: uppercase; }
 .heroStory { grid-area: story; display: flex; flex-direction: column; justify-content: center; min-width: 0; padding: clamp(18px, 3vw, 35px); background: var(--white); color: var(--ink); }
 .heroStory .by { margin-bottom: 12px; }
@@ -117,6 +125,8 @@ main { min-height: 50vh; padding: 22px 0 0; }
 .localList article { display: grid; grid-template-columns: 95px minmax(0, 1fr); gap: 10px; align-items: start; min-width: 0; padding: 9px; background: var(--white); }
 .localList article.noImage { grid-template-columns: minmax(0, 1fr); }
 .localList .image { height: 76px; }
+.localList .imageFallback { justify-content: center; padding: 7px; }
+.localList .imageFallback b { font-size: 10px; }
 .localList article > div { min-width: 0; }
 .localList .by { font-size: 9px; }
 .localList h3 { margin: 4px 0 0; font: 17px/1.09 var(--serif); }
@@ -142,6 +152,7 @@ main { min-height: 50vh; padding: 22px 0 0; }
 .wideGrid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; align-items: start; }
 .wideGrid article { min-width: 0; align-self: start; padding: 9px; background: var(--white); color: var(--navy); }
 .wideGrid .image { height: clamp(90px, 10vw, 135px); }
+.wideGrid .imageFallback b { font-size: 15px; }
 .wideGrid h3 { margin: 6px 0 0; font: 18px/1.08 var(--serif); }
 .wideBand.money .wideGrid { grid-template-columns: minmax(0, 1.35fr) repeat(3, minmax(0, 1fr)); }
 .wideBand.money .wideGrid article:first-child .image { height: 205px; }
