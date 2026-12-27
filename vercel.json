@@ -10,6 +10,10 @@
       "destination": "/ujcimlap.html"
     },
     {
+      "source": "/metszet",
+      "destination": "/metszet.html"
+    },
+    {
       "source": "/ujfooldal",
       "destination": "/ujfooldal.html"
     },
