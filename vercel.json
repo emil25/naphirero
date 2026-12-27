@@ -6,6 +6,10 @@
       "destination": "/iranytu.html"
     },
     {
+      "source": "/ujcimlap",
+      "destination": "/ujcimlap.html"
+    },
+    {
       "source": "/rss",
       "destination": "/api/rss"
     },
@@ -31,6 +35,14 @@
       "source": "/iranytu",
       "headers": [
         { "key": "Cache-Control", "value": "no-cache, must-revalidate" }
+      ]
+    },
+    {
+      "source": "/ujcimlap",
+      "headers": [
+        { "key": "Cache-Control", "value": "no-cache, no-store, must-revalidate" },
+        { "key": "CDN-Cache-Control", "value": "no-store" },
+        { "key": "Vercel-CDN-Cache-Control", "value": "no-store" }
       ]
     },
     {
