@@ -5,6 +5,9 @@ const {canonicalLink, cleanExcerpt, summaryFor, match} = NHStories;
 const esc = s => String(s ?? '').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
 const fold = s => String(s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
 const paths = {
+  bell:'M5 10a7 7 0 0 1 14 0v3l2 4H3l2-4ZM10 20a2.3 2.3 0 0 0 4 0M12 2V1',
+  compare:'M3 4h7v16H3zM14 4h7v16h-7zM5.5 8h2m9 0h2m-13 4h2m9 0h2',
+  sun:'M2 17h20M6 17a6 6 0 1 1 12 0M12 3v4M2 7l3 3m17-3-3 3M5 21h14',
   search:'M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0ZM15 15l6 6',
   save:'M5 4q0-1 1-1h12q1 0 1 1v17l-7-5-7 5Z',
   menu:'M2 5h20M2 12h20M2 19h20', time:'M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0ZM12 7v5l3 2',
@@ -13,7 +16,7 @@ const paths = {
 };
 const icon = name => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${paths[name]}"/></svg>`;
 document.querySelectorAll('[data-icon]').forEach(n => n.outerHTML=icon(n.dataset.icon));
-const labels = {cimlap:'Címlap',erdely:'Erdély',magyar:'Magyarország',vilag:'Világ',gazdasag:'Gazdaság',sport:'Sport',kultura:'Kultúra',tech:'Tech',friss:'Legfrissebb',eletmod:'Életmód',velemeny:'Vélemény',mentett:'Mentett hírek',otperc:'Ma 5 percben',trend:'Mi pörög most?'};
+const labels = {cimlap:'Címlap',erdely:'Erdély',magyar:'Magyarország',vilag:'Világ',gazdasag:'Gazdaság',sport:'Sport',kultura:'Kultúra',tech:'Tech',friss:'Legfrissebb',eletmod:'Életmód',velemeny:'Vélemény',mentett:'Mentett hírek',otperc:'Ma 5 percben',trend:'Mi pörög most?',figyelo:'Figyelő',tukor:'Sajtótükör'};
 const categories = ['erdely','magyar','vilag','gazdasag','sport','kultura','tech'];
 const navLink = key => `<a href="#${key}">${labels[key]}</a>`;
 $('#nav').innerHTML = ['cimlap',...categories].map(navLink).join('');
@@ -29,7 +32,7 @@ function write(key,value){
 let saved=read('saved',{}), settings={}, stories=[], byId=new Map(), latest=[],ranked=[], front, pending, timer;
 const react = (k,fn)=>document.querySelectorAll(k).forEach(fn);
 const route = ()=>location.hash.slice(1)||'cimlap';
-const articleURL = h => '#cikk/'+encodeURIComponent(h.id);
+const articleURL = h => '#cikk/'+h.id;
 const sourceNames = story => [...new Set(story.map(h=>h.forras))];
 const matchesTopic=(story,key)=>story.some(h=>h.topic===key);
 const best = s=>s.find(h=>h.kep)||s[0];
@@ -112,12 +115,117 @@ function tile(s,cls='',high=false,key){
   const h=key?best(s.filter(a=>a.topic===key)):best(s);
   return `<article class="tile ${cls}">${picture(h,high)}<div><div class="meta">${label(h)}${byline(h)}${bookmark(h)}</div>${headline(h)}${cls==='feature'?excerpt(h):''}${coverage(s)}</div></article>`;
 }
+// Follow a name, place or phrase locally, keeping each article ID only once.
+let watches=read('watches',[]), filterWatch='', mirrorIndex=0, newsFilter='all';
+const watchText=h=>fold(h.cim+' '+h.lead);
+const matchesWatch=(h,query)=>watchText(h).includes(fold(query));
+const watched=(h,filter='')=>watches.some(w=>(!filter||w.term===filter)&&matchesWatch(h,w.term));
+const freshWatch=h=>watches.some(w=>matchesWatch(h,w.term)&&!w.seen.includes(h.id));
+function signalCount(){
+  const n=stories.flat().filter(freshWatch).length;
+  $('#unseen').textContent=n||'';
+  $('.watchLink').setAttribute('aria-label',n?'Figyelő, '+n+' új cikk':'Figyelő');
+}
+function setWatches(next){
+  if(!write('watches',next)){
+    notify('A böngésző nem engedte a mentést.');
+    return false;
+  }
+  watches=next;
+  signalCount();
+  return true;
+}
+function addWatch(term){
+  term=term.trim().replace(/\s+/g,' ');
+  if(term.length<3||term.length>60)return notify('Adj meg 3–60 karaktert.');
+  const known=watches.find(w=>fold(w.term)===fold(term));
+  if(!known&&!setWatches([...watches,{term,seen:[]}]))return;
+  filterWatch=known?.term||term;
+  dialog.close();
+  if(route()==='figyelo')render();else location.hash='figyelo';
+  if(!known)notify('A Figyelő mostantól keresi ezt a kifejezést.');
+}
+function watchPage(){
+  const rows=latest.flat().filter(h=>watched(h,filterWatch)).sort((a,b)=>Date.parse(b.datum)-Date.parse(a.datum));
+  const suggested=['Kolozsvár','Marosvásárhely','Csíkszereda','RMDSZ','költségvetés','Bukarest','Székelyföld','Kijev','Nagyvárad','Brassó','Sepsiszentgyörgy']
+    .filter(term=>!watches.some(w=>fold(w.term)===fold(term))&&latest.some(s=>s.some(h=>matchesWatch(h,term)))).slice(0,5);
+  const unread=rows.filter(freshWatch).length;
+  return `<section class="list watch">
+    <div class="watchHead"><h1>${icon('bell')} Figyelő</h1>
+    <p>Kövess egy települést, nevet vagy témát. A címekben és a bevezetőkben keresünk, ékezet nélkül is.</p>
+    <form id="follow"><input name="term" placeholder="Például Kolozsvár" aria-label="Követendő kifejezés" required minlength="3" maxlength="60"><button class="out">+ Követés</button></form>
+    ${suggested.length?`<div class="suggest">${suggested.map(x=>`<button data-follow="${esc(x)}">+ ${esc(x)}</button>`).join('')}</div>`:''}
+    <small>A követések ebben a böngészőben maradnak. Az új találatokat az oldal megnyitásakor és a hírek frissítésekor jelezzük.</small></div>
+    ${watches.length?`<div class="chips"><button data-filter="" aria-pressed="${!filterWatch}">Mind</button>
+    ${watches.map((w,i)=>`<span><button data-filter="${i}" aria-pressed="${w.term===filterWatch}">${esc(w.term)}</button><button data-remove="${i}" aria-label="Követés törlése – ${esc(w.term)}">${icon('close')}</button></span>`).join('')}</div>
+    <div class="watchStatus"><strong>${rows.length} cikk · ${unread} új</strong>${unread?'<button data-action="read">Megjelölés olvasottként</button>':''}</div>
+    ${rows.length?rows.map(h=>`<article class="entry">${picture(h)}<div><div class="meta">${freshWatch(h)?'<b class="flag">Új</b>':''}${byline(h)}${bookmark(h)}</div>${headline(h,'h2')}${coverage(byId.get(h.id))}</div></article>`).join(''):'<p>Most nincs találat a friss válogatásban. A követés aktív marad.</p>'}`:
+    '<p>A követéshez válassz a fenti javaslatok közül, vagy írj be saját kifejezést.</p>'}</section>`;
+}
+function updateWatch(btn){
+  const {filter,remove,follow,action}=btn.dataset;
+  if(follow!==undefined)return addWatch(follow);
+  if(filter!==undefined)filterWatch=watches[filter]?.term||'';
+  else if(remove!==undefined){
+    if(!setWatches(watches.filter((_,i)=>i!==Number(remove))))return;
+    filterWatch='';
+  }else if(action==='read'){
+    const rows=latest.flat().filter(h=>watched(h,filterWatch));
+    setWatches(watches.map(w=>({...w,seen:[...new Set([...w.seen,...rows.filter(h=>matchesWatch(h,w.term)).map(h=>h.id)])].slice(-1500)})));
+  }
+  render();
+}
+function compareWords(reports){
+  const counts=new Map();
+  const tokens=text=>text.split(/(\p{L}[\p{L}\p{M}-]*)/gu);
+  const excluded=new Set('szerint ugyanakkor amikor olyan amely hanem pedig miatt sokan olyan lenne lehet egyutt kozott elott azert akkor ezzel utan video frissitve'.split(' '));
+  for(const h of reports){
+    const words=new Set(tokens(h.cim).map(fold).filter(w=>/^\p{L}/u.test(w)&&w.length>=5&&!excluded.has(w)));
+    for(const word of words)counts.set(word,(counts.get(word)||0)+1);
+  }
+  const highlight=text=>tokens(text).map(w=>counts.get(fold(w))>=2?`<mark>${esc(w)}</mark>`:esc(w)).join('');
+  return {highlight,hasShared:[...counts.values()].some(n=>n>1)};
+}
+function mirrors(){
+  return ranked.filter(s=>sourceNames(s).length>1);
+}
+function compare(s,compact=false){
+  const unique=[...new Map([...s].reverse().map(h=>[h.forras,h])).values()];
+  const reports=unique.sort((a,b)=>Date.parse(a.datum)-Date.parse(b.datum));
+  const {highlight,hasShared}=compareWords(reports);
+  return `<div class="compareBody">
+    <div class="comparison">${reports.map((h,i)=>`<article>
+    <div class="paper"><strong>${esc(h.forras)}</strong><time>${h.datum?stamp(h.datum):''}</time></div>
+    <h3><a href="${articleURL(h)}">${highlight(h.cim)}</a></h3>${excerpt(h)}
+    <div class="paperLinks">${original(h)}${bookmark(h)}</div></article>`).join('')}</div>
+    <div class="caption"><small>${hasShared?'<mark>Kiemelve</mark> a több lap címében is szereplő szavak. ':' '}${reports.length} lap, laponként a legutóbbi cikk.</small>
+    ${compact?more('tukor','Összes összevetés'):''}</div></div>`;
+}
+function mirrorStrip(groups){
+  if(!groups.length)return '';
+  const position=mirrorIndex%groups.length;
+  return `<section class="mirror"><div class="mirrorHead"><h2><a href="#tukor">${icon('compare')}Sajtótükör</a></h2>
+  ${groups.length>1?`<div><button data-step="-1" aria-label="Előző történet">${icon('back')}</button><span>${position+1} / ${groups.length}</span><button data-step="1" aria-label="Következő történet">${icon('next')}</button></div>`:''}</div>
+  ${compare(groups[position],true)}</section>`;
+}
+function mirrorPage(){
+  const rows=mirrors();
+  return `<section class="mirrorPage"><h1>Sajtótükör</h1><p>Ugyanaz az ügy különböző lapokban, közlési sorrendben. A párosítás automatikus.</p>
+  ${rows.length?rows.map(s=>`<section class="mirror">${compare(s)}</section>`).join(''):empty('Még nincs több lapban megjelent történet.')}</section>`;
+}
+let mirrorPool=[],newsPool=[];
+function newsRail(){
+  const items=newsPool.map(s=>newsFilter==='all'?s:s.filter(h=>h.geo===newsFilter)).filter(s=>s.length).slice(0,5);
+  return `<h2><i></i>Legfrissebb</h2><div class="filters">${['all','erdely','magyar','vilag'].map((key,i)=>`<button data-news="${key}" aria-pressed="${newsFilter===key}">${['Mind','Erdély','Magyarország','Világ'][i]}</button>`).join('')}</div>
+    <div class="railEntries">${items.length?stream(items):'<p>Most nincs újabb hír ebből a térségből.</p>'}</div>${more('friss','Minden friss hír')}`;
+}
+
 function hero(s){
   const h=s[0];
   const main=h.kep||!h.datum?h:best(s);
-  return `<article class="hero">${picture(main,true)}
-    <div class="meta"><span class="leadmark">A nap témája</span>${byline(main)}${bookmark(main)}</div>
-    ${headline(main,'h1')}${excerpt(main)}${coverage(s)}</article>`;
+  return `<article class="hero"><span class="leadmark">${icon('sun')} A nap témája</span>${picture(main,true)}<div class="leadcopy">
+    <div class="meta">${label(main)}${byline(main)}${bookmark(main)}</div>
+    ${headline(main,'h1')}${excerpt(main)}${coverage(s)}</div></article>`;
 }
 function stream(groups){
   return groups.map(([h])=>`<a class="tick" href="${articleURL(h)}"><time>${stamp(h.datum)}</time><span>${esc(h.cim)}<small>${esc(h.forras)}</small></span></a>`).join('');
@@ -141,6 +249,9 @@ function home(){
   sides.push(...take(pics.filter(s=>!matchesTopic(s,'erdely')),2-sides.length));
   sides.push(...take(ranked,2-sides.length));
   const now=take(latest,5);
+  mirrorPool=take(mirrors(),3);
+  mirrorIndex=0;
+  newsFilter='all';
   const trends=take(trending(),4);
   const section=(key,count)=>{
     const pool=ranked.filter(s=>matchesTopic(s,key));
@@ -151,9 +262,11 @@ function home(){
   };
   const top=`<div class="opening">${hero(front)}
     ${sides.length?`<div class="secondary">${sides.map(s=>tile(s,'side',true)).join('')}</div>`:''}
-    ${now.length?`<aside><h2><i></i>Legfrissebb</h2>${stream(now)}${more('friss','Minden friss hír')}</aside>`:''}</div>`;
+    ${now.length?`<aside class="rail"></aside>`:''}</div>`;
   const trend=trends.length?`<section class="block trend">${sectionHead('trend')}<div>${trends.map((s,i)=>`<article><b>0${i+1}</b><div>${headline(s[0])}${coverage(s)}</div></article>`).join('')}</div></section>`:'';
-  return top+section('erdely',5)+trend+`<div class="pair">${section('magyar',4)}${section('vilag',4)}</div>`+section('gazdasag',4)+section('sport',4)+section('kultura',4)+section('tech',4);
+  const layout=top+mirrorStrip(mirrorPool)+section('erdely',5)+trend+`<div class="pair">${section('magyar',4)}${section('vilag',4)}</div>`+section('gazdasag',4)+section('sport',4)+section('kultura',4)+section('tech',4);
+  newsPool=latest.filter(s=>now.includes(s)||!taken.has(s));
+  return layout.replace('<aside class="rail"></aside>','<aside class="rail">'+newsRail()+'</aside>');
 }
 function brief(){
   const pool=[...new Set([front,...ranked])];
@@ -167,11 +280,14 @@ function brief(){
 const empty=text=>`<div class="empty"><p>${text}</p>${more('cimlap','Vissza a címlapra')}</div>`;
 const original=h=>`<a class="out" href="${esc(canonicalLink(h.link))}" target="_blank" rel="noopener noreferrer">Eredeti cikk ↗</a>`;
 function reader(id){
-  const s=saved[id]&&(!byId.has(id)||saved[id].length>byId.get(id).length)?saved[id]:byId.get(id);
+  const live=byId.get(id);
+  const s=live||saved[id];
   const h=Array.isArray(s)&&s.find(a=>a.id===id);
   if(!h)return empty('A cikk már nincs a friss válogatásban.');
   document.title=h.cim+' – NapHíre';
-  const rest=s.filter(a=>a!==h), summary=summaryFor(s,settings,h.link);
+  const multi=sourceNames(s).length>1;
+  const rest=s.filter(a=>a!==h&&(!multi||s.find(x=>x.forras===a.forras)!==a)), summary=summaryFor(s,settings,h.link);
+  if(freshWatch(h))setWatches(watches.map(w=>matchesWatch(h,w.term)?{...w,seen:[...new Set([...w.seen,id])].slice(-1500)}:w));
   const moreNews=latest.filter(g=>g!==s&&matchesTopic(g,h.topic)).slice(0,4);
   return `<div class="reader">
     <article><a class="more" href="#cimlap">${icon('back')} Címlap</a>
@@ -179,7 +295,8 @@ function reader(id){
     <h1>${esc(h.cim)}</h1>${excerpt(h)}${photo(h,true)}
     ${summary?`<h2>Szerkesztői összefoglaló</h2><p>${esc(summary)}</p>`:''}
     ${original(h)}
-    ${rest.length?`<h2>Ugyanerről írnak</h2>${rest.map(a=>`<section>${byline(a)}${headline(a)}${excerpt(a)}${original(a)}</section>`).join('')}`:''}</article>
+    ${sourceNames(s).length>1?`<section class="mirror"><div class="mirrorHead"><h2>${icon('compare')}Sajtótükör</h2></div>${compare(s)}</section>`:''}
+    ${rest.length?`<h2>Korábbi beszámolók</h2>${rest.map(a=>`<section>${byline(a)}${headline(a)}${excerpt(a)}${original(a)}</section>`).join('')}`:''}</article>
     ${moreNews.length?`<aside><h2>Még a rovatból</h2>${stream(moreNews)}${more(h.topic,'A rovat hírei')}</aside>`:''}</div>`;
 }
 function listing(key){
@@ -197,6 +314,7 @@ function listing(key){
 }
 function render(){
   const [key,id]=route().split('/');
+  signalCount();
   document.title=(Object.hasOwn(labels,key)?labels[key]+' – ':'')+'NapHíre · Iránytű';
   $('#count').textContent=Object.keys(saved).length||'';
   react('nav a',a=>{
@@ -207,7 +325,7 @@ function render(){
     page.innerHTML=busy?'<div class="loading">Friss hírek betöltése…</div>':'<button class="out" data-action="refresh">Hírek betöltése</button>';
     return;
   }
-  page.innerHTML=key==='cikk'?reader(id):key!=='cimlap'&&Object.hasOwn(labels,key)?listing(key):home();
+  page.innerHTML=key==='figyelo'?watchPage():key==='tukor'?mirrorPage():key==='cikk'?reader(id):key!=='cimlap'&&Object.hasOwn(labels,key)?listing(key):home();
 }
 function notify(text){
   clearTimeout(timer);
@@ -218,7 +336,7 @@ function panel(search){
   const sources=[...new Set(stories.flat().map(h=>h.forras))].sort();
   dialog.innerHTML=`<div class="panelHead"><h2 id="panelTitle">${search?'Keresés':'Rovatok'}</h2>
    <button data-action="close" aria-label="Bezárás">${icon('close')}</button></div>
-   ${search?`<form><input type="search" aria-label="Keresőkifejezés" autofocus placeholder="Cím, téma, kulcsszó…"><select aria-label="Forrás"><option value="">Minden forrás</option>${sources.map(n=>`<option>${esc(n)}</option>`).join('')}</select></form><div id="results"></div>`:
+   ${search?`<form><input type="search" aria-label="Keresőkifejezés" autofocus placeholder="Cím, téma, kulcsszó…"><select aria-label="Forrás"><option value="">Minden forrás</option>${sources.map(n=>`<option>${esc(n)}</option>`).join('')}</select></form><button id="followSearch" hidden></button><div id="results"></div>`:
    `<div class="links">${Object.keys(labels).map(navLink).join('')}<a href="/klasszikus">Klasszikus ↗</a><a href="/korkep">Körkép ↗</a></div>`}`;
   dialog.showModal();
   if(!search)return;
@@ -226,6 +344,11 @@ function panel(search){
   function results(){
     const words=fold(form.elements[0].value.trim()).split(/\s+/);
     const source=form.elements[1].value;
+    const term=form.elements[0].value.trim();
+    const follow=$('#followSearch');
+    follow.hidden=term.length<3||term.length>60;
+    follow.dataset.follow=term;
+    follow.textContent='+ „'+term+'” követése minden lapban';
     const matches=stories.flat().filter(h=>(!source||h.forras===source)&&words.every(w=>fold(h.cim+' '+h.lead+' '+h.forras).includes(w)));
     $('#results').innerHTML=matches.length?matches.map(h=>`<a href="${articleURL(h)}">${byline(h)}<strong>${esc(h.cim)}</strong></a>`).join(''):'<p>Nincs találat. Próbálj rövidebb kifejezést.</p>';
   }
@@ -235,7 +358,7 @@ function panel(search){
 }
 function save(id){
   const next={...saved};
-  if(next[id])delete next[id];else next[id]=byId.get(id);
+  if(next[id])delete next[id];else next[id]=byId.get(id)||Object.values(saved).find(s=>s.some(h=>h.id===id));
   if(!write('saved',next))return notify('A böngésző nem tudta menteni a változást.');
   saved=next;
   $('#count').textContent=Object.keys(saved).length||'';
@@ -243,6 +366,11 @@ function save(id){
   else react('[data-save]',n=>{if(n.dataset.save===id)n.outerHTML=bookmark({id})});
   notify(next[id]?'Cikk elmentve':'Eltávolítva a mentett hírekből');
 }
+document.addEventListener('submit',e=>{
+  if(e.target.id!=='follow')return;
+  e.preventDefault();
+  addWatch(e.target.elements.term.value);
+});
 document.addEventListener('click',async e=>{
   const a=e.target.closest('a'),btn=e.target.closest('button');
   if(a){
@@ -252,6 +380,19 @@ document.addEventListener('click',async e=>{
   if(e.target===dialog)dialog.close();
   if(!btn)return;
   if(btn.dataset.save)return save(btn.dataset.save);
+  if('step' in btn.dataset){
+    mirrorIndex=(mirrorIndex+Number(btn.dataset.step)+mirrorPool.length)%mirrorPool.length;
+    $('.mirror').outerHTML=mirrorStrip(mirrorPool);
+    document.querySelector('[data-step="'+btn.dataset.step+'"]')?.focus({preventScroll:true});
+    return;
+  }
+  if(btn.dataset.news){
+    newsFilter=btn.dataset.news;
+    $('.rail').innerHTML=newsRail();
+    document.querySelector('[data-news="'+newsFilter+'"]')?.focus({preventScroll:true});
+    return;
+  }
+  if('filter' in btn.dataset||'remove' in btn.dataset||'follow' in btn.dataset||btn.dataset.action==='read')return updateWatch(btn);
   switch(btn.dataset.action){
     case 'search':return panel(true);
     case 'menu':return panel(false);
@@ -290,7 +431,11 @@ async function refresh(force=false){
     data.settings=config||{};
     const changed=pending&&(JSON.stringify(pending.items)!==JSON.stringify(data.items)||JSON.stringify(pending.settings)!==JSON.stringify(data.settings));
     if(!front||force)apply(data);
-    else $('#incoming').hidden=!changed;
+    else if(changed){
+      $('#incoming').hidden=false;
+      const n=data.items.filter(h=>!byId.has(h.id)&&watched(h)&&!config?.forrasokKi?.includes(h.forras)).length;
+      $('#incoming').textContent=n?'Figyelő · '+n+' új találat – Frissítés ↻':'Új hírek betöltése ↻';
+    }else $('#incoming').hidden=true;
     if(data.items.length)write('last',data);
     if(force)notify('A hírek frissültek.');
   }catch(error){

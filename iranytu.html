@@ -8,9 +8,9 @@
   <link rel="preload" href="/api/iranytu" as="fetch" crossorigin>
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&amp;family=Source+Serif+4:opsz,wght@32,650;32,750;32,800&amp;display=swap" media="print" onload="this.media='all'">
-  <link rel="stylesheet" href="/iranytu.css?v=1">
+  <link rel="stylesheet" href="/iranytu.css?v=2">
   <script defer src="/story-engine.js"></script>
-  <script defer src="/iranytu.js?v=1"></script>
+  <script defer src="/iranytu.js?v=2"></script>
 </head>
 <body>
   <header class="frame">
@@ -24,11 +24,12 @@
       <div class="date"><time id="today"></time><span id="status" role="status"></span></div>
       <div class="tools">
         <button data-action="search" aria-label="Keresés" title="Keresés (/)"><i data-icon="search"></i></button>
+        <a href="#figyelo" aria-label="Figyelő" class="watchLink"><i data-icon="bell"></i><span>Figyelő</span><b id="unseen"></b></a>
         <a href="#mentett" aria-label="Mentett hírek"><i data-icon="save"></i><span>Mentett</span><b id="count"></b></a>
         <button data-action="menu" aria-label="Menü"><i data-icon="menu"></i></button>
       </div>
     </div>
-    <nav><div id="nav"></div><a class="digest" href="#otperc"><i data-icon="time"></i>Ma 5 percben</a></nav>
+    <nav><div id="nav"></div><a class="mirrorLink" href="#tukor"><i data-icon="compare"></i>Sajtótükör</a><a class="digest" href="#otperc"><i data-icon="time"></i>Ma 5 percben</a></nav>
     <button id="incoming" class="out" data-action="refresh" hidden>Új hírek betöltése ↻</button>
   </header>
   <main class="frame" id="page">
