@@ -21,6 +21,26 @@ function open(storage=new Map()){
   vm.runInContext(script,ctx);
   return code=>vm.runInContext(code,ctx);
 }
+test('Új forrás és módosítás ugyanabban az ügyben, újranyitás és átmeneti kiesés',()=>{
+  const data=new Map();
+  const setup=`const a={id:'a',cim:'Holnap nyit a híd',lead:'Megnyitják a forgalom előtt.',forras:'Maszol',link:'https://maszol.ro/a',datum:new Date().toISOString()};
+    const b={...a,id:'b',link:'https://transtelex.ro/b',forras:'Transtelex'};
+    const c={...a,cim:'Hétfőn nyit a híd',lead:'A nyitás késik.'};`;
+  const first=open(data);first(setup);
+  assert.equal(first('recordRead([a])'),null);
+  const run=open(data);run(setup);
+  assert.equal(run("diffStory([{...a,datum:'2030-01-02'}],historyRows[0])"),null);
+  assert.equal(run("diffStory([b,c],historyRows[0]).items.map(i=>i.kind).join('/')"),'Új forrás/Cím és bevezető módosult');
+  run("recordRead([b,c]);recordRead([c])");
+  assert.equal(run('diffStory([b,c],historyRows[0])'),null);
+  assert.equal(run("previousRead([{...b,id:'d',link:'https://transtelex.ro/d',cim:'Más történet'}])"),undefined);
+});
+test('Román cím és bevezető változása számít, a fordítás szövegváltozata nem',()=>{
+  const run=open();
+  run(`const h={id:'ro-1',link:'https://hotnews.ro/example',forras:'HotNews',cim:'Új híd',lead:'Ma nyit.',originalTitle:'Pod nou',originalLead:'Se deschide azi.'};recordRead([h]);`);
+  assert.equal(run("diffStory([{...h,cim:'Új hidat adtak át'}],historyRows[0])"),null);
+  assert.equal(run("diffStory([{...h,originalTitle:'Pod nou în oraș'}],historyRows[0]).items[0].title"),true);
+});
 test('A Figyelő ékezet nélkül is talál, egy cikket egyszer számol és újranyitás után emlékszik',()=>{
   const data=new Map();
   const setup="stories=latest=[[{id:'one',cim:'Csíkszeredában új iskola nyílik',lead:'',datum:new Date().toISOString(),link:'https://maszol.ro/one',forras:'Maszol'}]];front=stories[0];byId.set('one',front);render()";
