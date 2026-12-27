@@ -24,7 +24,7 @@ function cards(key,n=5){
 }
 function sectionTitle(title,tail='A szerkesztőség válogatása'){return '<div class="sectionHead"><h2>'+title+'</h2><span>'+tail+'</span></div>'}
 function mini(h){return '<article class="mini">'+(h.kep?'<a href="'+link(h)+'">'+photo(h)+'</a>':'')+meta(h)+headline(h)+deck(h)+coverage(groups.find(g=>g.includes(h))||[h])+'</article>'}
-function top(){
+function renderHero(){
  const lead=groups.find(g=>g[0].kep)||groups[0],h=lead[0],minis=groups.filter(g=>g!==lead&&g[0].topic!=='sport').slice(0,2).map(g=>g[0]),latest=groups.filter(g=>g!==lead).slice(0,3);
  return '<section class="front"><article class="lead"><a class="leadImage" href="'+link(h)+'">'+photo(h)+'<span>'+(h.topic==='erdely'?'A nap Erdélyben':'A nap története')+'</span></a><div class="leadCopy">'+meta(h)+'<div class="kicker">'+esc(labels[h.topic]||'Hírek')+'</div>'+headline(h,'h1')+deck(h)+coverage(lead)+'</div></article>'+minis.map(mini).join('')+'<div class="latest" id="friss">'+latest.map(g=>'<article><time>'+time(g[0].datum)+'</time>'+headline(g[0])+'</article>').join('')+'</div></section>';
 }
@@ -50,7 +50,7 @@ function wide(key,title,cls){
  const a=cards(key,4);return a.length?'<section class="wideBand '+cls+'" id="'+key+'">'+sectionTitle(title,'A fontosabb fejlemények')+'<div class="wideGrid">'+a.map(h=>'<article>'+(h.kep?'<a href="'+link(h)+'">'+photo(h)+'</a>':'')+meta(h)+headline(h)+coverage(groups.find(g=>g.includes(h))||[h])+'</article>').join('')+'</div></section>':'';
 }
 function home(){
- return top()+local()+digest()+changed()+'<div class="duo">'+desk('magyar')+desk('vilag')+'</div>'+wide('gazdasag','Pénztárca','money')+wide('sport','Pályán','field')+wide('kultura','Kultúra','culture')+wide('tech','Tudomány és technológia','science')+roman();
+ return renderHero()+local()+digest()+changed()+'<div class="duo">'+desk('magyar')+desk('vilag')+'</div>'+wide('gazdasag','Pénztárca','money')+wide('sport','Pályán','field')+wide('kultura','Kultúra','culture')+wide('tech','Tudomány és technológia','science')+roman();
 }
 let ro=[],roLoading=true;
 const original=h=>'<div><small>ROMÁN EREDETIBEN · '+esc(h.forras)+'</small><p lang="ro">'+esc(h.originalTitle)+'</p><a class="cover" target="_blank" rel="noopener noreferrer" href="'+esc(canonicalLink(h.link))+'">Eredeti cikk megnyitása ↗</a></div>';
