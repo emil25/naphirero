@@ -84,9 +84,33 @@ function beat(key,title,eyebrow){
  const a=cards(key,4);if(!a.length)return '';
  return '<section class="beat '+key+'" id="'+key+'"><header><span>'+eyebrow+'</span><h2>'+title+'</h2></header><div class="beatLead">'+(a[0].kep?'<a href="'+link(a[0])+'">'+photo(a[0])+'</a>':'')+'<div>'+meta(a[0])+headline(a[0])+deck(a[0])+'</div></div><ul>'+a.slice(1).map(h=>'<li>'+meta(h)+headline(h)+coverage(groups.find(g=>g.includes(h))||[h])+'</li>').join('')+'</ul></section>';
 }
-function home(){
- return frontMatter()+'<div class="editorialRail">'+fiveMinute()+sourceDesk()+'</div><div class="regionTriptych">'+regionDesk('erdely',true)+regionDesk('magyar')+regionDesk('vilag')+'</div><section class="subjectDesk" aria-label="További rovatok">'+beat('gazdasag','Gazdaság','PÉNZ ÉS DÖNTÉSEK')+beat('sport','Sport','PÁLYÁN ÉS PÁLYÁN KÍVÜL')+beat('kultura','Kultúra','ALKOTÁS ÉS KÖZÉLET')+beat('tech','Tech és tudomány','ÚJÍTÁS ÉS TUDOMÁNY')+'</section>'+roman();
+function visualImage(h,kind=''){
+ const image=h?.kep?'<img loading="lazy" src="'+esc(h.kep)+'" alt="" onerror="this.remove()">':'';
+ return '<span class="visualImage '+kind+'" aria-hidden="true">'+image+'</span>';
 }
+function visualTile(h,num,kind=''){
+ if(!h)return '';
+ return '<a class="visualTile '+kind+'" href="'+link(h)+'" aria-label="Hír megnyitása · '+esc(h.forras)+'">'+visualImage(h)+'<span class="visualNumber">'+String(num).padStart(2,'0')+'</span><span class="visualSource">'+esc(h.forras)+'</span><span class="visualCorner"></span></a>';
+}
+function visualSet(key,title,style=''){
+ const rows=cards(key,5);if(!rows.length)return '';
+ return '<section class="visualSet '+style+'" id="'+key+'"><header><span>'+esc(title)+'</span><i></i><b>'+String(rows.length).padStart(2,'0')+'</b></header><div class="visualSetGrid">'+rows.map((h,i)=>visualTile(h,i+1,i===0?'visualSetLead':'' )).join('')+'</div></section>';
+}
+function visualHome(){
+ const lead=leadGroup()?.[0]||groups.find(usable)?.[0],others=groups.filter(g=>usable(g)&&g[0]!==lead).slice(0,5).map(g=>g[0]);
+ const same=lead?(groups.find(g=>g.includes(lead))||[lead]):[];
+ const fresh=groups.filter(usable).slice(0,6).map(g=>g[0]);
+ const romImages=ro.slice(0,4);
+ return '<div class="visualFront">'+
+  '<section class="visualCover" id="naptemaja"><div class="visualSectionLine"><span>NAP TÉMÁJA</span><b>01</b></div><div class="visualCoverGrid">'+(lead?visualTile(lead,1,'visualHero'):'<div class="visualTile visualHero"></div>')+'<div class="visualSide">'+others.slice(0,3).map((h,i)=>visualTile(h,i+2,'')).join('')+'</div></div><div class="visualSourceLine"><span>FORRÁSOK</span>'+[...new Set(same.map(h=>h.forras))].map(s=>'<b>'+esc(s)+'</b>').join('')+'</div></section>'+
+  '<section class="visualTicker" id="otperc"><header><span>MA 5 PERCBEN</span><i></i><b>02</b></header><div>'+fresh.slice(0,5).map((h,i)=>visualTile(h,i+1,'')).join('')+'</div></section>'+
+  '<div class="visualRegionSet">'+visualSet('erdely','ERDÉLY','visualErdely')+visualSet('magyar','MAGYARORSZÁG','visualMagyar')+visualSet('vilag','VILÁG','visualWorld')+'</div>'+
+  '<section class="visualCommon" id="tukor"><header><span>SAJTÓTÜKÖR</span><i></i><b>03</b></header><div>'+others.slice(0,4).map((h,i)=>visualTile(h,i+1,'')).join('')+'</div></section>'+
+  '<div class="visualTopicSet">'+visualSet('gazdasag','GAZDASÁG','visualMoney')+visualSet('sport','SPORT','visualSport')+visualSet('kultura','KULTÚRA','visualCulture')+visualSet('tech','TECH','visualTech')+'</div>'+
+  '<section class="visualRoman" id="roman"><header><span>ROMÁN SAJTÓ</span><i></i><b>RO</b></header><div>'+romImages.map((h,i)=>'<a class="visualRomanSource" href="'+link(h)+'" aria-label="Román forrás megnyitása · '+esc(h.forras)+'"><span class="visualRomanOrb">'+esc(h.forras.slice(0,1))+'</span><b>'+esc(h.forras)+'</b><span class="visualRomanArrow">↗</span></a>').join('')+'</div></section>'+
+ '</div>';
+}
+function home(){return visualHome()}
 let ro=[],roLoading=true;
 const original=h=>'<div><small>ROMÁN EREDETIBEN · '+esc(h.forras)+'</small><p lang="ro">'+esc(h.originalTitle)+'</p><a class="cover" target="_blank" rel="noopener noreferrer" href="'+esc(canonicalLink(h.link))+'">Eredeti cikk megnyitása ↗</a></div>';
 function roman(){
