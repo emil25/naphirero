@@ -104,7 +104,7 @@ function listStory(h){
 function leadFeature(){
  const g=leadGroup(),h=g?.[0];if(!h)return '<div class="empty">A friss hírek betöltése…</div>';
  const topic=labels[h.topic]||'A nap híre';
- return '<section class="leadFeature" id="naptemaja"><div class="leadEyebrow"><span>A NAP TÉMÁJA</span><b>'+esc(topic)+'</b></div><div class="leadComposition"><a class="leadImage" href="'+link(h)+'" aria-label="'+esc(h.cim)+'">'+storyImage(h)+'</a><article class="leadArticle"><div class="by"><span class="dot"></span>'+esc(h.forras)+' · '+time(h.datum)+pin(h)+'</div><span class="leadLabel">A nap közös története</span>'+headline(h,'h1')+deck(h)+'<div class="leadCoverage"><b>'+source(g).length+' szerkesztőség</b><span>Ugyanaz az ügy, több nézőpontból.</span>'+g.map(x=>'<a href="'+link(x)+'"><strong>'+esc(x.forras)+'</strong><span>'+esc(x.cim)+'</span></a>').join('')+'</div></article></div></section>';
+ return '<section class="leadFeature" id="naptemaja"><div class="leadEyebrow"><span>A NAP TÉMÁJA</span><b>'+esc(topic)+'</b></div><div class="leadComposition"><a class="leadImage" href="'+link(h)+'" aria-label="'+esc(h.cim)+'">'+(h.kep?storyImage(h):'<span class="leadNoImage"><small>'+esc(topic)+'</small></span>')+'</a><article class="leadArticle"><div class="by"><span class="dot"></span>'+esc(h.forras)+' · '+time(h.datum)+pin(h)+'</div><span class="leadLabel">A nap közös története</span>'+headline(h,'h1')+deck(h)+'</article></div><div class="leadCoverage"><div class="coverageIntro"><b>'+source(g).length+' szerkesztőség ír róla</b><span>Ugyanaz az ügy, több nézőpontból.</span></div>'+g.map(x=>'<a href="'+link(x)+'"><strong>'+esc(x.forras)+'</strong><span>'+esc(x.cim)+'</span></a>').join('')+'</div></section>';
 }
 function currentStories(){
  const rows=groups.filter(usable).filter(g=>g!==leadGroup()).slice(0,4);
@@ -112,7 +112,8 @@ function currentStories(){
 }
 function fiveMinute(){
  const picked=digestGroups();if(!picked.length)return '';
- return '<section class="fiveMinute" id="otperc"><header><span>GYORS ÁTTEKINTÉS</span><h2>Ma 5 percben</h2><p>A fontos fejlemények több rovatból, egy helyen.</p></header><ol>'+picked.map(g=>'<li><div class="by"><span class="dot"></span>'+esc(g[0].forras)+' · '+time(g[0].datum)+'</div>'+headline(g[0],'h3')+coverage(g)+'</li>').join('')+'</ol></section>';
+ const lead=picked[0],h=lead[0];
+ return '<section class="fiveMinute" id="otperc"><header><span>GYORS ÁTTEKINTÉS</span><h2>Ma 5 percben</h2><p>Öt fontos ügy, képpel és a forrásokkal.</p></header><div class="briefStories"><article class="briefLead"><a class="briefPhoto" href="'+link(h)+'">'+(h.kep?storyImage(h):'<span class="briefNoImage"><small>'+esc(labels[h.topic]||'Mai történet')+'</small></span>')+'<span class="briefPhotoLabel">Kiemelt ügy</span></a><div class="briefLeadText"><div class="by"><span class="dot"></span>'+esc(h.forras)+' · '+time(h.datum)+'</div>'+headline(h,'h3')+coverage(lead)+'</div></article><div class="briefList">'+picked.slice(1).map(g=>'<article><div class="by"><span class="dot"></span>'+esc(g[0].forras)+' · '+time(g[0].datum)+'</div>'+headline(g[0],'h3')+coverage(g)+'</article>').join('')+'</div></div></section>';
 }
 function editorialChannel(key,title,mode){
  const rows=cards(key,5);if(!rows.length)return '';
