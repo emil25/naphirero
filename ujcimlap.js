@@ -27,10 +27,16 @@ function mini(h){return '<article class="mini">'+(h.kep?'<a href="'+link(h)+'">'
 const noise=/\bkvíz\b|szinkronját|karácsonyi filmje|névnapi kívánságok|boldog születésnapot|horoszkóp|a nap legfontosabb hírei|top hírek|napi összefoglaló/i;
 const usable=g=>g?.[0]?.cim&&!noise.test(g[0].cim);
 const importance=g=>g.length*2+Math.max(0,12-age(g[0]));
+const rankedShared=()=>groups.filter(g=>usable(g)&&g.length>1).sort((a,b)=>importance(b)-importance(a)||Date.parse(b[0].datum)-Date.parse(a[0].datum));
+const leadGroup=()=>rankedShared()[0]||groups.find(g=>usable(g)&&g[0].kep)||groups.find(usable)||groups[0];
+function digestGroups(){
+ const pool=groups.filter(usable).slice(0,100),chosen=[],used=new Set(),order=['erdely','magyar','vilag','gazdasag','sport','kultura','tech'];
+ for(const topic of order){const g=pool.find(x=>x[0].topic===topic&&!used.has(topic));if(g){used.add(topic);chosen.push(g)}if(chosen.length===5)break}
+ for(const g of pool)if(chosen.length<5&&!chosen.includes(g))chosen.push(g);
+ return chosen.slice(0,5);
+}
 function renderHero(){
- const editorial=groups.filter(usable);
- const shared=editorial.filter(g=>g.length>1).sort((a,b)=>importance(b)-importance(a)||Date.parse(b[0].datum)-Date.parse(a[0].datum));
- const lead=shared[0]||editorial.find(g=>g[0].kep)||editorial[0]||groups[0],h=lead[0],others=editorial.filter(g=>g!==lead).slice(0,4);
+ const editorial=groups.filter(usable),lead=leadGroup(),h=lead[0],others=editorial.filter(g=>g!==lead).slice(0,4);
  const sourceRows=lead.map(x=>'<a class="sourceLine" href="'+link(x)+'"><span class="sourceMark">'+esc(x.forras.slice(0,1))+'</span><span><b>'+esc(x.forras)+'</b><small>'+esc(x.cim)+'</small></span><time>'+time(x.datum)+'</time></a>').join('');
  return '<section class="front" id="naptemaja"><div class="heroTop"><span>NAP TÉMÁJA</span><span>'+source(lead).length+' szerkesztőség · egy történet</span></div><div class="heroMain"><a class="heroVisual" href="'+link(h)+'">'+(h.kep?photo(h):'<span class="heroPattern">N</span>')+'<span class="heroCategory">'+esc(labels[h.topic]||'A nap híre')+'</span></a><div class="heroStory">'+meta(h)+'<div class="kicker">A nap fő története · '+esc(labels[h.topic]||'Hírek')+'</div>'+headline(h,'h1')+deck(h)+'<a class="storyOpen" href="'+link(h)+'">A történet és a teljes háttér ↗</a></div><aside class="heroSources"><h2>Hol jelent meg?</h2><p>Ugyanaz az ügy, különböző szerkesztőségi nézőpontok.</p>'+sourceRows+'</aside></div><div class="latest" id="friss"><b class="latestLabel">Közben történt</b>'+others.map(g=>'<article><time>'+time(g[0].datum)+'</time>'+headline(g[0])+'</article>').join('')+'</div></section>';
 }
@@ -38,13 +44,11 @@ function local(){
  const a=cards('erdely',5).filter(h=>usable(groups.find(g=>g.includes(h))||[h]));return a.length?'<section class="section local" id="erdely">'+sectionTitle('Erdély','Közeli ügyek, nagy összefüggések')+'<div class="localGrid"><article class="localFeature">'+(a[0].kep?'<a href="'+link(a[0])+'">'+photo(a[0])+'</a>':'')+meta(a[0])+headline(a[0])+deck(a[0])+coverage(groups.find(g=>g.includes(a[0]))||[a[0]])+'</article><div class="localList">'+a.slice(1).map(h=>'<article class="'+(h.kep?'hasImage':'noImage')+'">'+(h.kep?'<a href="'+link(h)+'">'+photo(h)+'</a>':'')+'<div>'+meta(h)+headline(h)+coverage(groups.find(g=>g.includes(h))||[h])+'</div></article>').join('')+'</div></div></section>':'';
 }
 function digest(){
- const pool=groups.filter(usable).slice(0,100),chosen=[],used=new Set(),order=['erdely','magyar','vilag','gazdasag','sport','kultura','tech'];
- for(const topic of order){const g=pool.find(x=>x[0].topic===topic&&!used.has(topic));if(g){used.add(topic);chosen.push(g)}if(chosen.length===5)break}
- for(const g of pool)if(chosen.length<5&&!chosen.includes(g))chosen.push(g);
+ const chosen=digestGroups();
  return '<section class="section digest" id="otperc">'+sectionTitle('A nap öt percben','5 ügy · több nézőpont')+'<div class="digestGrid">'+chosen.slice(0,5).map((g,i)=>'<article><b>0'+(i+1)+'</b>'+meta(g[0])+headline(g[0])+coverage(g)+'</article>').join('')+'</div></section>';
 }
 function changed(){
- const shared=groups.filter(g=>g.length>1).sort((a,b)=>b.length-a.length||Date.parse(b[0].datum)-Date.parse(a[0].datum)).slice(0,3);
+ const alreadyShown=new Set([leadGroup(),...digestGroups()]),shared=rankedShared().filter(g=>!alreadyShown.has(g)).slice(0,3);
  if(!shared.length)return '';
  return '<section class="changed" id="valtozas">'+sectionTitle('Mi változott azóta?','Több szerkesztőség frissítései egy történetben')+'<div class="changedGrid">'+shared.map(g=>'<article><div class="changedSources">'+source(g).map(s=>'<span>'+esc(s)+'</span>').join('')+'</div>'+headline(g[0])+'<p>'+g.length+' kapcsolódó cikk · legutóbbi frissítés '+time(g[0].datum)+'</p><a class="cover" href="'+link(g[0])+'">A történet és a források ↗</a></article>').join('')+'</div></section>';
 }
