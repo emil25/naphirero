@@ -25,7 +25,11 @@ function cards(key,n=5){
 function sectionTitle(title,tail='A szerkesztőség válogatása'){return '<div class="sectionHead"><h2>'+title+'</h2><span>'+tail+'</span></div>'}
 function mini(h){return '<article class="mini">'+(h.kep?'<a href="'+link(h)+'">'+photo(h)+'</a>':'')+meta(h)+headline(h)+deck(h)+coverage(groups.find(g=>g.includes(h))||[h])+'</article>'}
 function renderHero(){
- const lead=groups.find(g=>g[0].kep)||groups[0],h=lead[0],minis=groups.filter(g=>g!==lead&&g[0].topic!=='sport').slice(0,2).map(g=>g[0]),latest=groups.filter(g=>g!==lead).slice(0,3);
+ const skip=/kvíz|szinkronját|karácsonyról|kedvenc karácsonyi|reszkessetek/i;
+ const editorial=groups.filter(g=>!skip.test(g[0].cim));
+ const lead=editorial.find(g=>g.length>1&&g[0].kep)||editorial.find(g=>g[0].kep)||editorial[0]||groups[0],h=lead[0];
+ const minis=editorial.filter(g=>g!==lead&&g[0].topic!=='sport').slice(0,2).map(g=>g[0]);
+ const latest=groups.filter(g=>g!==lead&&!minis.includes(g[0])).slice(0,3);
  return '<section class="front"><article class="lead"><a class="leadImage" href="'+link(h)+'">'+photo(h)+'<span>'+(h.topic==='erdely'?'A nap Erdélyben':'A nap története')+'</span></a><div class="leadCopy">'+meta(h)+'<div class="kicker">'+esc(labels[h.topic]||'Hírek')+'</div>'+headline(h,'h1')+deck(h)+coverage(lead)+'</div></article>'+minis.map(mini).join('')+'<div class="latest" id="friss">'+latest.map(g=>'<article><time>'+time(g[0].datum)+'</time>'+headline(g[0])+'</article>').join('')+'</div></section>';
 }
 function local(){
