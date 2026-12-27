@@ -170,7 +170,7 @@ document.addEventListener('click',e=>{
  if(e.target===$('#panel'))$('#panel').close();
 });
 window.addEventListener('hashchange',()=>{if(location.hash.startsWith('#cikk/')){if($('#panel').open)$('#panel').close();render();window.scrollTo(0,0)}else{const target=decodeURIComponent(location.hash.slice(1));if(target){document.getElementById(target)?.scrollIntoView({behavior:'smooth',block:'start'})}else render()}});
-$('#nav').innerHTML='<a href="/ujcimlap">CÍMLAP</a><a href="#erdely">ERDÉLY</a><a href="#magyar">MAGYARORSZÁG</a><a href="#vilag">VILÁG</a><a href="#gazdasag">GAZDASÁG</a><a href="#sport">SPORT</a><a href="#kultura">KULTÚRA</a><a href="#tech">TECH</a><a href="#roman">ROMÁN SAJTÓ</a><a href="#otperc">MA 5 PERC</a>';
+$('#nav').innerHTML='<a href="/ujcimlap">CÍMLAP</a><a href="#erdely">ERDÉLY</a><a href="#magyar">MAGYARORSZÁG</a><a href="#vilag">VILÁG</a><a href="#gazdasag">GAZDASÁG</a><a href="#sport">SPORT</a><a href="#kultura">KULTÚRA</a><a href="#tech">TECH</a><a href="#roman">ROMÁN SAJTÓ</a><a href="#porog">MI PÖRÖG</a><a href="#otperc">MA 5 PERC</a>';
 $('#today').textContent=new Date().toLocaleDateString('hu-HU',{weekday:'long',year:'numeric',month:'long',day:'numeric'});
 fetch('/api/roman-sajto').then(r=>{if(!r.ok)throw Error();return r.json()}).then(d=>{ro=d.items||[];roLoading=false;if(!location.hash.startsWith('#cikk/'))render()}).catch(()=>{roLoading=false;if(!location.hash.startsWith('#cikk/'))render()});
 refresh();setInterval(()=>{if(!document.hidden)refresh()},300000);
