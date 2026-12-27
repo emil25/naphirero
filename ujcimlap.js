@@ -108,7 +108,11 @@ function leadFeature(){
 }
 function currentStories(){
  const rows=groups.filter(usable).filter(g=>g!==leadGroup()).slice(0,4);
- return rows.length?'<section class="currentStories" id="otperc"><header><span>MI TÖRTÉNIK MOST?</span><a href="#friss">A friss hírfolyam ↗</a></header><div>'+rows.map(g=>'<article><time>'+time(g[0].datum)+'</time>'+headline(g[0],'h3')+'<small>'+esc(g[0].forras)+'</small></article>').join('')+'</div></section>':'';
+ return rows.length?'<section class="currentStories" id="friss"><header><span>MI TÖRTÉNIK MOST?</span><a href="#tukor">Ugyanerről több forrásban ↗</a></header><div>'+rows.map(g=>'<article><time>'+time(g[0].datum)+'</time>'+headline(g[0],'h3')+'<small>'+esc(g[0].forras)+'</small></article>').join('')+'</div></section>':'';
+}
+function fiveMinute(){
+ const picked=digestGroups();if(!picked.length)return '';
+ return '<section class="fiveMinute" id="otperc"><header><span>GYORS ÁTTEKINTÉS</span><h2>Ma 5 percben</h2><p>A fontos fejlemények több rovatból, egy helyen.</p></header><ol>'+picked.map(g=>'<li><div class="by"><span class="dot"></span>'+esc(g[0].forras)+' · '+time(g[0].datum)+'</div>'+headline(g[0],'h3')+coverage(g)+'</li>').join('')+'</ol></section>';
 }
 function editorialChannel(key,title,mode){
  const rows=cards(key,5);if(!rows.length)return '';
@@ -119,7 +123,7 @@ function commonCoverage(){
  return '<section class="commonCoverage" id="tukor"><header><span>EGY TÖRTÉNET · TÖBB SZERKESZTŐSÉG</span><h2>Ugyanarról írnak</h2></header><div>'+rows.map((g,i)=>'<article class="coverageStory cov-'+i+'">'+featureStory(g[0])+'<div class="coverageSources">'+g.map(h=>'<a href="'+link(h)+'"><b>'+esc(h.forras)+'</b><span>'+esc(h.cim)+'</span></a>').join('')+'</div></article>').join('')+'</div></section>';
 }
 function home(){
- return '<div class="editorialHome">'+leadFeature()+currentStories()+commonCoverage()+'<div class="regionFront">'+editorialChannel('erdely','Erdély','region')+editorialChannel('magyar','Magyarország','hungary')+editorialChannel('vilag','Világ','world')+'</div><div class="subjectFront">'+editorialChannel('gazdasag','Gazdaság','economy')+editorialChannel('sport','Sport','sport')+editorialChannel('kultura','Kultúra','culture')+editorialChannel('tech','Tech és tudomány','technology')+'</div>'+roman()+'</div>';
+ return '<div class="editorialHome">'+leadFeature()+currentStories()+fiveMinute()+commonCoverage()+'<div class="regionFront">'+editorialChannel('erdely','Erdély','region')+editorialChannel('magyar','Magyarország','hungary')+editorialChannel('vilag','Világ','world')+'</div><div class="subjectFront">'+editorialChannel('gazdasag','Gazdaság','economy')+editorialChannel('sport','Sport','sport')+editorialChannel('kultura','Kultúra','culture')+editorialChannel('tech','Tech és tudomány','technology')+'</div>'+roman()+'</div>';
 }
 let ro=[],roLoading=true;
 const original=h=>'<div><small>ROMÁN EREDETIBEN · '+esc(h.forras)+'</small><p lang="ro">'+esc(h.originalTitle)+'</p><a class="cover" target="_blank" rel="noopener noreferrer" href="'+esc(canonicalLink(h.link))+'">Eredeti cikk megnyitása ↗</a></div>';
@@ -157,7 +161,7 @@ document.addEventListener('click',e=>{
  if(e.target===$('#panel'))$('#panel').close();
 });
 window.addEventListener('hashchange',()=>{if(location.hash.startsWith('#cikk/')){if($('#panel').open)$('#panel').close();render();window.scrollTo(0,0)}else{const target=decodeURIComponent(location.hash.slice(1));if(target){document.getElementById(target)?.scrollIntoView({behavior:'smooth',block:'start'})}else render()}});
-$('#nav').innerHTML='<a href="/ujcimlap">AZ ÚJ CÍMLAP</a><a href="#erdely">ERDÉLY</a><a href="#magyar">MAGYARORSZÁG</a><a href="#vilag">VILÁG</a><a href="#gazdasag">GAZDASÁG</a><a href="#sport">SPORT</a><a href="#kultura">KULTÚRA</a><a href="#tech">TECH</a><a href="#roman">ROMÁN SAJTÓ</a><a href="#otperc">5 PERC</a>';
+$('#nav').innerHTML='<a href="/ujcimlap">CÍMLAP</a><a href="#erdely">ERDÉLY</a><a href="#magyar">MAGYARORSZÁG</a><a href="#vilag">VILÁG</a><a href="#gazdasag">GAZDASÁG</a><a href="#sport">SPORT</a><a href="#kultura">KULTÚRA</a><a href="#tech">TECH</a><a href="#roman">ROMÁN SAJTÓ</a><a href="#otperc">MA 5 PERC</a>';
 $('#today').textContent=new Date().toLocaleDateString('hu-HU',{weekday:'long',year:'numeric',month:'long',day:'numeric'});
 fetch('/api/roman-sajto').then(r=>{if(!r.ok)throw Error();return r.json()}).then(d=>{ro=d.items||[];roLoading=false;if(!location.hash.startsWith('#cikk/'))render()}).catch(()=>{roLoading=false;if(!location.hash.startsWith('#cikk/'))render()});
 refresh();setInterval(()=>{if(!document.hidden)refresh()},300000);

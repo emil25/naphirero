@@ -5,23 +5,20 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="Erdély, Magyarország és a világ fontos hírei egy új NapHíre címlapon.">
 <title>NapHíre — Címlap</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=DM+Serif+Display:ital@0;1&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/ujcimlap.css?v=9">
+<link rel="stylesheet" href="/ujcimlap.css?v=10">
 <script defer src="/story-engine.js"></script>
 <script defer src="/editorial-model.js"></script>
-<script defer src="/ujcimlap.js?v=8"></script>
+<script defer src="/ujcimlap.js?v=9"></script>
 </head>
 <body>
 <header class="mast">
-  <div class="topline"><span>ERDÉLY&nbsp; / &nbsp;MAGYARORSZÁG&nbsp; / &nbsp;VILÁG</span><time id="today"></time><span id="status">A hírek összegyűjtése…</span></div>
+  <div class="topline"><div><span class="liveDot"></span><span id="status">A hírek összegyűjtése…</span></div><time id="today"></time><span>ERDÉLY · MAGYARORSZÁG · VILÁG</span></div>
   <div class="brandline">
-    <a class="brand" href="/ujcimlap"><span class="sun">◉</span> nap<span class="brandAccent">híre</span><small>.ro</small></a>
-    <p>Egy ügy.<br>A fontos források. Egy helyen.</p>
-    <div class="actions"><button data-action="search">⌕ <span>Keresés</span></button><button data-action="saved">♡ <span>Mentett</span><b id="savedCount"></b></button></div>
+    <a class="brand" href="/ujcimlap" aria-label="Naphíre címlap"><span class="brandSlash"></span><span>naphíre<span class="brandDot">.ro</span></span></a>
+    <div class="brandPromise"><b>A fontos ügyek</b><span>és az összes nézőpont egy helyen</span></div>
+    <div class="actions"><button data-action="search"><span class="actionIcon">⌕</span><span>Keresés</span></button><button data-action="saved"><span class="actionIcon">♡</span><span>Mentett</span><b id="savedCount"></b></button></div>
   </div>
-  <nav id="nav"></nav>
+  <nav id="nav" aria-label="Fő navigáció"></nav>
 </header>
 <main id="page"><div class="skeleton"><span></span><span></span><span></span></div></main>
 <footer><b>naphíre.ro</b><span>Az eredeti cikkek a megjelölt kiadók oldalán olvashatók.</span><a href="/iranytu">Iránytű ↗</a><a href="/klasszikus">Klasszikus ↗</a><a href="/korkep">Körkép ↗</a></footer>
