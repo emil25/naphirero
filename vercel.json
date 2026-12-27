@@ -10,6 +10,10 @@
       "destination": "/ujcimlap.html"
     },
     {
+      "source": "/ujfooldal",
+      "destination": "/ujfooldal.html"
+    },
+    {
       "source": "/rss",
       "destination": "/api/rss"
     },
@@ -39,6 +43,14 @@
     },
     {
       "source": "/ujcimlap",
+      "headers": [
+        { "key": "Cache-Control", "value": "no-cache, no-store, must-revalidate" },
+        { "key": "CDN-Cache-Control", "value": "no-store" },
+        { "key": "Vercel-CDN-Cache-Control", "value": "no-store" }
+      ]
+    },
+    {
+      "source": "/ujfooldal",
       "headers": [
         { "key": "Cache-Control", "value": "no-cache, no-store, must-revalidate" },
         { "key": "CDN-Cache-Control", "value": "no-store" },
