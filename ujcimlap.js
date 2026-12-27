@@ -110,6 +110,12 @@ function currentStories(){
  const rows=groups.filter(usable).filter(g=>g!==leadGroup()).slice(0,4);
  return rows.length?'<section class="currentStories" id="friss"><header><span>MI TÖRTÉNIK MOST?</span><a href="#tukor">Ugyanerről több forrásban ↗</a></header><div>'+rows.map(g=>'<article><time>'+time(g[0].datum)+'</time>'+headline(g[0],'h3')+'<small>'+esc(g[0].forras)+'</small></article>').join('')+'</div></section>':'';
 }
+function trendingGroups(){return rankedShared().filter(g=>g!==leadGroup()&&g.length>=3).slice(0,3)}
+function trendingNow(){
+ const rows=trendingGroups();if(!rows.length)return '';
+ const [lead,...rest]=rows;
+ return '<section class="trendingNow" id="porog"><header><span>TÖBB SZERKESZTŐSÉG FIGYELI</span><h2>Mi pörög most?</h2><p>A közös témák egy helyen, a forráscímekkel együtt.</p></header><div class="trendingGrid"><article class="trendLead">'+featureStory(lead[0],'trendFeature')+'<div class="trendSources">'+source(lead).map(s=>'<span>'+esc(s)+'</span>').join('')+'</div></article><div class="trendSide">'+rest.map(g=>'<article>'+(g[0].kep?'<a class="trendPhoto" href="'+link(g[0])+'">'+storyImage(g[0])+'</a>':'')+'<div class="by"><span class="dot"></span>'+esc(g[0].forras)+' · '+time(g[0].datum)+'</div>'+headline(g[0],'h3')+'<a class="trendCount" href="'+link(g[0])+'">'+source(g).length+' szerkesztőség ír róla ↗</a></article>').join('')+'</div></div></section>';
+}
 function fiveMinute(){
  const picked=digestGroups();if(!picked.length)return '';
  const lead=picked[0],h=lead[0];
@@ -120,16 +126,18 @@ function editorialChannel(key,title,mode){
  return '<section class="editorialChannel channel-'+mode+'" id="'+key+'"><header class="channelHeader"><span>'+esc(key==='erdely'?'A TÉRSÉG TÖRTÉNETEI':key==='magyar'?'MAGYARORSZÁG':key==='vilag'?'NEMZETKÖZI HÍREK':title.toUpperCase())+'</span><h2>'+esc(title)+'</h2><i></i><a href="#'+key+'">További hírek ↗</a></header><div class="channelBody">'+featureStory(rows[0],'channelLead')+'<div class="channelList">'+rows.slice(1).map(listStory).join('')+'</div></div></section>';
 }
 function commonCoverage(){
- const rows=rankedShared().filter(g=>g!==leadGroup()).slice(0,3);if(!rows.length)return '';
+ const hot=trendingGroups(),rows=rankedShared().filter(g=>g!==leadGroup()&&!hot.includes(g)).slice(0,3);if(!rows.length)return '';
  return '<section class="commonCoverage" id="tukor"><header><span>EGY TÖRTÉNET · TÖBB SZERKESZTŐSÉG</span><h2>Ugyanarról írnak</h2></header><div>'+rows.map((g,i)=>'<article class="coverageStory cov-'+i+'">'+featureStory(g[0])+'<div class="coverageSources">'+g.map(h=>'<a href="'+link(h)+'"><b>'+esc(h.forras)+'</b><span>'+esc(h.cim)+'</span></a>').join('')+'</div></article>').join('')+'</div></section>';
 }
 function home(){
- return '<div class="editorialHome">'+leadFeature()+currentStories()+fiveMinute()+commonCoverage()+'<div class="regionFront">'+editorialChannel('erdely','Erdély','region')+editorialChannel('magyar','Magyarország','hungary')+editorialChannel('vilag','Világ','world')+'</div><div class="subjectFront">'+editorialChannel('gazdasag','Gazdaság','economy')+editorialChannel('sport','Sport','sport')+editorialChannel('kultura','Kultúra','culture')+editorialChannel('tech','Tech és tudomány','technology')+'</div>'+roman()+'</div>';
+ return '<div class="editorialHome">'+leadFeature()+currentStories()+trendingNow()+fiveMinute()+commonCoverage()+'<div class="regionFront">'+editorialChannel('erdely','Erdély','region')+editorialChannel('magyar','Magyarország','hungary')+editorialChannel('vilag','Világ','world')+'</div><div class="subjectFront">'+editorialChannel('gazdasag','Gazdaság','economy')+editorialChannel('sport','Sport','sport')+editorialChannel('kultura','Kultúra','culture')+editorialChannel('tech','Tech és tudomány','technology')+'</div>'+roman()+'</div>';
 }
 let ro=[],roLoading=true;
 const original=h=>'<div><small>ROMÁN EREDETIBEN · '+esc(h.forras)+'</small><p lang="ro">'+esc(h.originalTitle)+'</p><a class="cover" target="_blank" rel="noopener noreferrer" href="'+esc(canonicalLink(h.link))+'">Eredeti cikk megnyitása ↗</a></div>';
 function roman(){
- return '<section class="press" id="roman">'+sectionTitle('Román sajtó magyarul','A fordítás mellett ott az eredeti cikk')+'<div class="pressGrid">'+(ro.length?ro.slice(0,3).map(h=>'<article>'+meta(h)+headline(h)+deck(h)+original(h)+'</article>').join(''):'<p class="deck">'+(roLoading?'A román lapok friss címei érkeznek…':'A lapszemle most nem érhető el.')+'</p>')+'</div></section>';
+ const picks=ro.slice(0,3),lead=picks[0];
+ const brief=h=>'<article class="pressBrief">'+meta(h)+headline(h)+deck(h)+original(h)+'</article>';
+ return '<section class="press" id="roman">'+sectionTitle('Román sajtó magyarul','Magyar összefoglaló · eredeti román forrás')+(lead?'<div class="pressGrid"><article class="pressLead">'+(lead.kep?'<a class="pressPhoto" href="'+esc(canonicalLink(lead.link))+'" target="_blank" rel="noopener noreferrer">'+photo(lead)+'</a>':'')+meta(lead)+headline(lead,'h3')+deck(lead)+original(lead)+'</article><div class="pressSide">'+picks.slice(1).map(brief).join('')+'</div></div>':'<div class="pressEmpty"><p class="deck">'+(roLoading?'A román lapok friss címei érkeznek…':'A lapszemle most nem érhető el.')+'</p></div>')+'</section>';
 }
 function reader(id){
  const g=groups.find(s=>s.some(h=>h.id===id))||[...ro.map(h=>[h])].find(s=>s[0].id===id);
